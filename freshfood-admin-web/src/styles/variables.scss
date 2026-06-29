@@ -1,0 +1,33 @@
+:root {
+  /* 主色：鲜绿 */
+  --color-primary: #00b96b;
+  --color-primary-light: #e6f7f0;
+  --color-primary-dark: #009457;
+
+  /* 辅色 */
+  --color-accent: #ff6b35;
+  --color-warning: #ff9800;
+  --color-danger: #f56c6c;
+
+  /* 中性色 */
+  --color-text-primary: #1f1f1f;
+  --color-text-regular: #595959;
+  --color-text-secondary: #8c8c8c;
+  --color-border: #e8e8e8;
+  --color-bg: #f5f5f5;
+  --color-bg-card: #ffffff;
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* 阴影 */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+  /* 布局 */
+  --layout-max-width: 1200px;
+  --header-height: 60px;
+  --tabbar-height: 60px;
+}
