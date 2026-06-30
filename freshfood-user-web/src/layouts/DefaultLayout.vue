@@ -14,6 +14,7 @@
     </main>
     <nav class="layout-tabbar">
       <router-link to="/home" class="tab">首页</router-link>
+      <router-link to="/search" class="tab">分类</router-link>
       <router-link to="/cart" class="tab">购物车</router-link>
       <router-link to="/me" class="tab">我的</router-link>
     </nav>
