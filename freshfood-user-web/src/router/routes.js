@@ -40,7 +40,43 @@ const routes = [
         component: () => import('@/modules/cart/views/CartPage.vue'),
         meta: { title: '购物车', tab: 'cart', auth: true },
       },
+      {
+        path: 'order',
+        name: 'OrderList',
+        component: () => import('@/modules/order/views/OrderList.vue'),
+        meta: { title: '我的订单', auth: true },
+      },
     ],
+  },
+  {
+    path: '/checkout',
+    name: 'Checkout',
+    component: () => import('@/modules/order/views/Checkout.vue'),
+    meta: { title: '订单确认', auth: true },
+  },
+  {
+    path: '/pay/:orderId',
+    name: 'Payment',
+    component: () => import('@/modules/order/views/Payment.vue'),
+    meta: { title: '支付', auth: true },
+  },
+  {
+    path: '/order/:id',
+    name: 'OrderDetail',
+    component: () => import('@/modules/order/views/OrderDetail.vue'),
+    meta: { title: '订单详情', auth: true },
+  },
+  {
+    path: '/order/:id/logistics',
+    name: 'OrderLogistics',
+    component: () => import('@/modules/order/views/OrderLogistics.vue'),
+    meta: { title: '物流轨迹', auth: true },
+  },
+  {
+    path: '/review/create/:orderItemId',
+    name: 'ReviewCreate',
+    component: () => import('@/modules/review/views/ReviewCreate.vue'),
+    meta: { title: '评价', auth: true },
   },
   {
     path: '/:pathMatch(.*)*',

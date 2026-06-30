@@ -30,12 +30,9 @@ const onRemove = async (item) => {
   }
 }
 
-const onCheckout = () => {
+const goCheckout = () => {
   if (!cart.selectedItems.length) return
-  router.push({
-    path: '/checkout',
-    query: { ids: cart.selectedIds.join(',') },
-  })
+  router.push('/checkout?cartIds=' + cart.selectedIds.join(','))
 }
 </script>
 
@@ -67,9 +64,9 @@ const onCheckout = () => {
         type="primary"
         size="large"
         :disabled="!cart.selectedItems.length"
-        @click="onCheckout"
+        @click="goCheckout"
       >
-        结算({{ cart.selectedItems.length }})
+        去结算({{ cart.selectedIds.length }})
       </el-button>
     </div>
   </div>
