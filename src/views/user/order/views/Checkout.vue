@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { previewOrder, createOrder } from '@/api/user/order'
+import { listAddresses } from '@/api/user/address'
 import PriceText from '@/components/PriceText.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadingMask from '@/components/LoadingMask.vue'
@@ -15,14 +16,7 @@ const cartIds = computed(() => {
   return String(raw).split(',').map((s) => Number(s)).filter(Boolean)
 })
 
-const MOCK_ADDRESS = {
-  id: 0,
-  receiverName: '请选择地址',
-  phone: '',
-  province: '', city: '', district: '', detail: '',
-  isDefault: false,
-}
-const address = ref({ ...MOCK_ADDRESS })
+const address = ref(null)
 
 const preview = ref(null)
 const loading = ref(true)
@@ -30,12 +24,22 @@ const submitting = ref(false)
 const remark = ref('')
 const couponId = ref(null)
 
+const loadAddresses = async () => {
+  try {
+    const data = (await listAddresses()) ?? []
+    const list = Array.isArray(data) ? data : (data.list ?? [])
+    const def = list.find(x => x.isDefault) ?? list[0]
+    address.value = def ?? null
+  } catch {
+    address.value = null
+  }
+}
+
 const loadPreview = async () => {
   loading.value = true
   try {
-    const data = await previewOrder({ cartIds: cartIds.value, addressId: address.value.id || 0 })
+    const data = await previewOrder({ cartIds: cartIds.value, addressId: address.value?.id || 0 })
     preview.value = data ?? null
-    address.value = data?.address ?? { ...MOCK_ADDRESS }
   } catch {
     preview.value = null
   } finally {
@@ -43,7 +47,11 @@ const loadPreview = async () => {
   }
 }
 
-onMounted(() => { if (cartIds.value.length) loadPreview() })
+onMounted(async () => {
+  if (!cartIds.value.length) return
+  await loadAddresses()
+  await loadPreview()
+})
 
 const onPickCoupon = (c) => {
   couponId.value = couponId.value === c.id ? null : c.id
@@ -65,20 +73,27 @@ const onSubmit = async () => {
   } catch { /* 拦截器已弹错 */ }
   finally { submitting.value = false }
 }
+
+const onPickAddress = async () => {
+  await router.push('/user/address')
+  await loadAddresses()
+  await loadPreview()
+}
 </script>
 
 <template>
   <LoadingMask :show="loading" text="加载订单预览...">
     <div v-if="preview" class="checkout">
-      <div class="addr-card" @click="ElMessage.info('地址管理在 P4 个人域开放')">
-        <div class="row1">
-          <span class="name">{{ address.receiverName || '请选择地址' }}</span>
-          <span class="phone">{{ address.phone }}</span>
-        </div>
-        <div class="addr">
-          {{ address.province }}{{ address.city }}{{ address.district }} {{ address.detail }}
-          <span v-if="!address.id" class="placeholder-tip">（P4 接入）</span>
-        </div>
+      <div class="addr-card" @click="onPickAddress">
+        <template v-if="address">
+          <div class="row1">
+            <span class="name">{{ address.receiverName }}</span>
+            <span class="phone">{{ address.phone }}</span>
+            <span v-if="address.isDefault" class="default-tag">默认</span>
+          </div>
+          <div class="addr">{{ address.province }}{{ address.city }}{{ address.district }} {{ address.detail }}</div>
+        </template>
+        <div v-else class="addr-empty">请选择收货地址</div>
       </div>
 
       <div class="goods-card">
@@ -146,9 +161,10 @@ const onSubmit = async () => {
   background: #fff; border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px;
 }
 .addr-card { cursor: pointer; }
-.row1 { display: flex; gap: 12px; font-size: 15px; font-weight: 500; }
+.row1 { display: flex; gap: 12px; font-size: 15px; font-weight: 500; align-items: center; }
 .addr { color: var(--color-text-secondary); font-size: 13px; margin-top: 6px; line-height: 1.5; }
-.placeholder-tip { color: var(--color-primary); font-size: 12px; margin-left: 8px; }
+.default-tag { background: var(--color-primary); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 2px; }
+.addr-empty { color: var(--color-primary); font-size: 14px; padding: 8px 0; }
 .goods-row { display: flex; gap: 12px; padding: 8px 0; align-items: center; }
 .goods-row + .goods-row { border-top: 1px solid #f5f5f5; }
 .img { width: 64px; height: 64px; border-radius: 4px; background: #f5f5f5; flex-shrink: 0; }
