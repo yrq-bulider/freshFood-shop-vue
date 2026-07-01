@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getOrder, confirmOrder, rejectOrder, shipOrder } from '@/api/merchant/order'
 import LoadingMask from '@/components/LoadingMask.vue'
 
@@ -34,13 +34,15 @@ const onConfirm = async () => {
 }
 
 const onReject = async () => {
-  const reason = window.prompt('请输入拒单原因')
-  if (!reason) return
   try {
+    const { value: reason } = await ElMessageBox.prompt('请输入拒绝原因', '拒绝订单', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+    }).catch(() => { throw new Error('cancel') })
     await rejectOrder(order.value.orderId, reason)
     ElMessage.success('已拒单')
     load()
-  } catch { /* 拦截器已处理 */ }
+  } catch (e) { if (e?.message !== 'cancel') { /* 拦截器已处理 */ } }
 }
 
 const onShipOpen = () => {

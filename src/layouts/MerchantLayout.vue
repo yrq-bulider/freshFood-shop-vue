@@ -26,7 +26,13 @@ const menus = [
   { path: '/merchant/stats', label: '数据统计', icon: TrendCharts },
 ]
 
-const activeMenu = computed(() => route.path)
+const activeMenu = computed(() => {
+  const p = route.path
+  // If path has more than 2 segments beyond /merchant, drop the last
+  const parts = p.split('/').filter(Boolean)
+  if (parts.length > 2) return '/' + parts.slice(0, 2).join('/')
+  return p
+})
 
 const onLogout = async () => {
   await auth.logout()

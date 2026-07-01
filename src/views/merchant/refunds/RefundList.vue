@@ -5,6 +5,7 @@ import { listRefunds, approveRefund, rejectRefund } from '@/api/merchant/refund'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadingMask from '@/components/LoadingMask.vue'
 
+const form = ref({ id: null, reason: '' })
 const list = ref([])
 const loading = ref(false)
 const pageNum = ref(1)
@@ -13,7 +14,6 @@ const total = ref(0)
 
 const dialog = ref(false)
 const submitting = ref(false)
-const currentId = ref(null)
 
 const load = async () => {
   loading.value = true
@@ -38,18 +38,15 @@ const onApprove = async (row) => {
 }
 
 const onRejectOpen = (row) => {
-  currentId.value = row.id
-  form.value.reason = ''
+  form.value = { id: row.id, reason: '' }
   dialog.value = true
 }
-
-const form = ref({ reason: '' })
 
 const onRejectSubmit = async () => {
   if (!form.value.reason.trim()) { ElMessage.warning('请输入拒绝原因'); return }
   submitting.value = true
   try {
-    await rejectRefund(currentId.value, form.value.reason.trim())
+    await rejectRefund(form.value.id, form.value.reason.trim())
     ElMessage.success('已拒绝')
     dialog.value = false
     load()
