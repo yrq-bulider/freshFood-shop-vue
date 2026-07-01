@@ -1,28 +1,41 @@
-# 鲜购生鲜购物平台 · 前端
+# 鲜锋商城 · 前端
 
-线上生鲜购物平台课程设计的前端仓库，三端独立项目，与后端通过 RESTful 接口对接。
+单 SPA Vue 3 应用，根据登录身份路由到用户端 / 商家端 / 管理端。
 
-## 三端
+## 开发
 
-| 子项目 | 端口 | 角色 | 启动 |
-|---|---|---|---|
-| `freshfood-user-web` | 5173 | 普通用户（购物） | `cd freshfood-user-web && npm install && npm run dev` |
-| `freshfood-merchant-admin` | 5174 | 商家（商品 / 订单 / 售后） | `cd freshfood-merchant-admin && npm install && npm run dev` |
-| `freshfood-admin-web` | 5175 | 平台管理员 | `cd freshfood-admin-web && npm install && npm run dev` |
+```bash
+npm install
+npm run dev    # http://localhost:5173
+```
 
-## 后端联调
+## 测试账号
 
-后端 Spring Boot 跑在 `localhost:8080`，Vite 已配置 proxy `/api → http://localhost:8080`。
-详见 `接口文档.md`（在仓库上级目录）。
+| 角色 | 账号 | 密码 |
+| --- | --- | --- |
+| 普通用户 | user01 | 123456 |
+| 商家 | merchant01 | 123456 |
+| 管理员 | admin | admin123 |
 
-## Git 工作流
+> 实际账号以后端为准。
 
-- 单仓（monorepo 形式但三端独立）
-- 主分支：`main`
-- 开发分支：`feature/<scope>-<name>`（例：`feature/user-home`）
-- Commit 规范：Conventional Commits（`<type>(<scope>): <subject>`）
-- 不直推 main，不 `git push --force`，不 `git add -A`，详见 `.gitignore` 与 git-agent-protocol
+## 目录结构
 
-## 技术栈
+```
+src/
+├── api/{auth,user,merchant,admin}/
+├── components/
+├── composables/
+├── stores/
+├── layouts/{User,Merchant,Admin,Blank}Layout.vue
+├── router/{index,user,merchant,admin}.js
+├── views/{login,user,merchant,admin}/
+├── styles/ utils/ assets/
+```
 
-Vue 3 + Vite + Pinia + Element Plus + Axios + Vue Router，JavaScript（不用 TypeScript）。详细设计文档存放在仓库上级目录的 `docs/superpowers/specs/2026-06-29-freshfood-frontend-design.md`（不进 git）。
+## 构建
+
+```bash
+npm run build
+npm run preview
+```
