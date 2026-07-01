@@ -31,12 +31,14 @@ const onSetDefault = async (id) => {
 
 const onDelete = async (item) => {
   try {
-    await ElMessageBox.confirm(`删除「${item.receiverName}」的地址？`, '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
+    await ElMessageBox.confirm(`删除「${item.receiverName}」的地址？`, '提示', { type: 'warning' })
     await deleteAddress(item.id)
     ElMessage.success('已删除')
     load()
   } catch (e) {
-    if (e?.message !== 'cancel') { /* 拦截器已处理 */ }
+    if (e?.message !== 'cancel' && e?.message !== 'close') {
+      // 拦截器已处理
+    }
   }
 }
 </script>

@@ -48,7 +48,10 @@ const loadPreview = async () => {
 }
 
 onMounted(async () => {
-  if (!cartIds.value.length) return
+  if (!cartIds.value.length) {
+    loading.value = false
+    return
+  }
   await loadAddresses()
   await loadPreview()
 })
