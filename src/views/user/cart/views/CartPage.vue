@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { useCartStore } from '../store'
@@ -19,20 +19,32 @@ const allSelected = computed({
 
 const onSelect = (item, v) => cart.toggleSelect(item.id, v)
 const onQty = (item, qty) => cart.updateQty(item.id, qty)
+// 防抖锁：避免连点删除叠加多个 ElMessageBox
+const removing = ref(false)
 const onRemove = async (item) => {
+  if (removing.value) return
+  removing.value = true
   try {
     await ElMessageBox.confirm(`删除「${item.productName}」？`, '提示', {
       type: 'warning',
       confirmButtonText: '删除',
       cancelButtonText: '取消',
+      // lockScroll 默认 true，避免与全屏遮罩冲突
+      lockScroll: true,
     })
     await cart.removeItem(item.id)
   } catch { /* cancel */ }
+  finally {
+    removing.value = false
+  }
 }
 
 const goCheckout = () => {
   if (!cart.selectedItems.length) return
-  router.push('/checkout?cartIds=' + cart.selectedIds.join(','))
+  router.push({
+    name: 'UserCheckout',
+    query: { cartIds: cart.selectedIds.join(',') },
+  })
 }
 
 const goShopping = () => router.push('/user/home')

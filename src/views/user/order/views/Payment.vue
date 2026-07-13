@@ -56,12 +56,12 @@ const onPay = async (method = 'MOCK') => {
   try {
     await payOrder(orderId, { payMethod: method })
     ElMessage.success('支付成功')
-    router.replace(`/order/${orderId}`)
+    router.replace({ name: 'UserOrderDetail', params: { id: orderId } })
   } catch { /* 拦截器已弹错 */ }
   finally { paying.value = false }
 }
 
-const onCancel = () => router.replace(`/order/${orderId}`)
+const onCancel = () => router.replace({ name: 'UserOrderDetail', params: { id: orderId } })
 </script>
 
 <template>
