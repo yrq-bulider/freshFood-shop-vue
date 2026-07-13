@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
-import { getToken, removeToken } from '@/utils/auth'
+import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api/v1',
@@ -10,7 +10,9 @@ const request = axios.create({
 
 request.interceptors.request.use((config) => {
   const token = getToken()
-  if (token) config.headers['satoken'] = token
+  if (token) {
+    config.headers['satoken'] = token
+  }
   return config
 })
 
@@ -48,3 +50,4 @@ request.interceptors.response.use(
 )
 
 export default request
+export { setToken }
