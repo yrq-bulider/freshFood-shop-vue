@@ -17,7 +17,9 @@ defineProps({
 <style lang="scss" scoped>
 .recommend-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px)  { grid-template-columns: repeat(2, 1fr); }
   gap: 10px;
   padding: 4px 0 12px;
 }

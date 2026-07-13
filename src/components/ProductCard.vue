@@ -2,7 +2,7 @@
 import { useRouter } from 'vue-router'
 import PriceText from './PriceText.vue'
 
-defineProps({
+const props = defineProps({
   product: { type: Object, required: true },
 })
 

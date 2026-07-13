@@ -1,7 +1,7 @@
 <script setup>
 defineProps({
   text: { type: String, default: '暂无数据' },
-  height: { type: String, default: '300px' },
+  height: { type: String, default: '180px' },
 })
 </script>
 

@@ -35,6 +35,8 @@ const pickChar = (name) => (name || '?').slice(0, 1)
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  @media (max-width: 900px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 560px) { grid-template-columns: repeat(2, 1fr); }
   gap: 16px 8px;
 }
 .cat-item {

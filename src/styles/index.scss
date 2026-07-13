@@ -8,3 +8,34 @@
   --el-button-hover-bg-color: var(--color-primary-dark);
   --el-button-hover-border-color: var(--color-primary-dark);
 }
+
+
+// Element Plus 主题覆盖（按需）
+.el-button--primary {
+  --el-button-bg-color: var(--color-primary);
+  --el-button-border-color: var(--color-primary);
+  --el-button-hover-bg-color: var(--color-primary-dark);
+  --el-button-hover-border-color: var(--color-primary-dark);
+}
+
+// 强制 Element Plus 弹层 / 消息框 / 通知走视口定位。
+// 防止某个祖先元素有 transform / filter / will-change / contain 等
+// 让 position: fixed 退化成 absolute 时弹窗漂到奇怪的位置（比如左下角）。
+.el-overlay,
+.el-message-box__wrapper,
+.el-message,
+.el-notification,
+.el-loading-mask {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  z-index: 2000 !important;
+}
+.el-message-box__wrapper,
+.el-overlay-dialog {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}

@@ -6,7 +6,7 @@ defineProps({
 </script>
 
 <template>
-  <div v-if="show" class="loading-mask" v-loading="true" :element-loading-text="text">
+  <div class="loading-mask" v-loading="show" :element-loading-text="text">
     <slot />
   </div>
 </template>
@@ -14,6 +14,5 @@ defineProps({
 <style lang="scss" scoped>
 .loading-mask {
   position: relative;
-  min-height: 200px;
 }
 </style>
