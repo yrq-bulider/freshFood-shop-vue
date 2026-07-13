@@ -18,17 +18,21 @@ const rules = {
 
 const onSubmit = async () => {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
+  try {
+    const valid = await formRef.value.validate()
     if (!valid) return
     loading.value = true
-    try {
-      const role = await auth.login(form.username, form.password)
-      const nameMap = { USER: '用户端', MERCHANT: '商家端' }
-      ElMessage.success(`欢迎回来，进入${nameMap[role] || '用户端'}`)
-      router.push(auth.homePath)
-    } catch { /* 拦截器已弹错 */ }
-    finally { loading.value = false }
-  })
+    await auth.login(form.username, form.password)
+    const homePath = auth.homePath
+    const roleLabel = { '/user': '用户端', '/merchant': '商家端' }[homePath] || '用户端'
+    ElMessage.success(`欢迎回来，进入${roleLabel}`)
+    if (!homePath) throw new Error('homePath 为空，路由未配置')
+    await router.push(homePath)
+  } catch (e) {
+    console.warn('[login] failed', e)
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
