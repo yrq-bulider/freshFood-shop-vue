@@ -32,7 +32,8 @@ const timeline = computed(() => {
     { label: '下单时间', value: o.createTime },
     { label: '支付时间', value: o.payTime },
     { label: '发货时间', value: o.shipTime },
-    { label: '完成时间', value: o.finishTime },
+    // 文档说 confirmTime，实际响应可能缺失；同时兼容 finishTime
+    { label: '完成时间', value: o.confirmTime || o.finishTime },
   ].filter(t => t.value)
 })
 

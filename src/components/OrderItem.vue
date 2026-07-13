@@ -39,12 +39,12 @@ const onAction = (key) => emit(key)
         :key="it.id"
         class="goods-row"
       >
-        <el-image :src="it.image" fit="cover" class="img">
+        <el-image :src="it.mainImage || it.image" fit="cover" class="img">
           <template #error><div class="img-fb">暂无图</div></template>
         </el-image>
         <div class="info">
-          <div class="name">{{ it.name }}</div>
-          <div class="spec" v-if="it.specText">{{ it.specText }}</div>
+          <div class="name">{{ it.productName || it.name }}</div>
+          <div class="spec" v-if="it.spec || it.specText">{{ it.spec || it.specText }}</div>
         </div>
         <div class="price-qty">
           <PriceText :value="it.price" />

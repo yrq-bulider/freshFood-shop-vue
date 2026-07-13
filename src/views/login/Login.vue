@@ -22,14 +22,22 @@ const onSubmit = async () => {
     const valid = await formRef.value.validate()
     if (!valid) return
     loading.value = true
-    await auth.login(form.username, form.password)
-    const homePath = auth.homePath
-    const roleLabel = { '/user': '用户端', '/merchant': '商家端' }[homePath] || '用户端'
+    const role = await auth.login(form.username, form.password)
+    // 直接用 role 推导目标路径，避免依赖 getter 在某些边缘情况下的缓存
+    const homePath = role === 'MERCHANT' ? '/merchant' : '/user'
+    const roleLabel = homePath === '/merchant' ? '商家端' : '用户端'
+    console.log('[login] success', { role, homePath, token: auth.token.slice(0, 8) + '...' })
     ElMessage.success(`欢迎回来，进入${roleLabel}`)
-    if (!homePath) throw new Error('homePath 为空，路由未配置')
-    await router.push(homePath)
+    // push 失败时降级用 replace，避免静默失败
+    try {
+      await router.push(homePath)
+    } catch (navErr) {
+      console.warn('[login] push failed, fallback to replace', navErr)
+      router.replace(homePath)
+    }
   } catch (e) {
     console.warn('[login] failed', e)
+    ElMessage.error(e?.message ?? '登录失败')
   } finally {
     loading.value = false
   }

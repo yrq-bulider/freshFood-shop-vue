@@ -14,6 +14,7 @@ const order = ref(null)
 const loading = ref(true)
 const paying = ref(false)
 const countdown = ref(0)
+const hasExpire = ref(false)
 let timer = null
 
 const load = async () => {
@@ -29,7 +30,8 @@ const load = async () => {
 }
 
 const startCountdown = () => {
-  if (!order.value?.expireTime) return
+  if (!order.value?.expireTime) { hasExpire.value = false; return }
+  hasExpire.value = true
   const expire = new Date(order.value.expireTime.replace(/-/g, '/')).getTime()
   const tick = () => {
     const left = Math.max(0, Math.floor((expire - Date.now()) / 1000))
@@ -68,8 +70,10 @@ const onCancel = () => router.replace(`/order/${orderId}`)
       <div class="amount-card">
         <div class="label">应付金额</div>
         <div class="amount"><PriceText :value="order.payableAmount" size="xl" color="danger" /></div>
-        <div v-if="countdown > 0" class="countdown">剩余支付时间 {{ formatTime(countdown) }}</div>
-        <div v-else class="countdown expired">订单已超时</div>
+        <div v-if="hasExpire">
+          <div v-if="countdown > 0" class="countdown">剩余支付时间 {{ formatTime(countdown) }}</div>
+          <div v-else class="countdown expired">订单已超时</div>
+        </div>
       </div>
 
       <div class="methods">

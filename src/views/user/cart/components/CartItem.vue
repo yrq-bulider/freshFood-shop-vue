@@ -16,7 +16,7 @@ const onChange = (val) => emit('update:qty', val)
       :disabled="!item.valid"
       @change="(v) => emit('select', v)"
     />
-    <el-image :src="item.image" fit="cover" class="cover">
+    <el-image :src="item.mainImage || item.image" fit="cover" class="cover">
       <template #error><div class="fallback">暂无图</div></template>
     </el-image>
     <div class="info">

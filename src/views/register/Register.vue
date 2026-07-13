@@ -1,20 +1,39 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import * as userAuth from '@/api/auth'
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const auth = useAuthStore()
 const submitting = ref(false)
 const formRef = ref(null)
 
-const form = ref({
+// 角色：1=商家 / 2=买家；后端 RegisterDTO 接受数字
+const activeRole = ref(2)
+
+// 买家表单
+const buyer = reactive({
   username: '',
   password: '',
   confirmPassword: '',
   phone: '',
   nickname: '',
 })
+
+// 商家表单
+const merchant = reactive({
+  username: '',
+  password: '',
+  confirmPassword: '',
+  shopName: '',
+  contactName: '',
+  contactPhone: '',
+  logo: '',
+})
+
+const isMerchant = computed(() => activeRole.value === 1)
+const form = computed(() => (isMerchant.value ? merchant : buyer))
 
 const phoneRule = {
   pattern: /^1[3-9]\d{9}$/,
@@ -31,19 +50,37 @@ const passwordRule = (getConfirm) => ({
   trigger: 'blur',
 })
 
-const rules = {
-  username: [
-    { required: true, message: '请输入账号', trigger: 'blur' },
-    { min: 3, max: 20, message: '账号长度 3-20 位', trigger: 'blur' },
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '密码长度 6-20 位', trigger: 'blur' },
-  ],
-  confirmPassword: [passwordRule(() => form.value.password)],
-  phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }, phoneRule],
-  nickname: [{ max: 20, message: '昵称不超过 20 字', trigger: 'blur' }],
-}
+const rules = computed(() => {
+  const f = form.value
+  const base = {
+    username: [
+      { required: true, message: '请输入账号', trigger: 'blur' },
+      { min: 3, max: 20, message: '账号长度 3-20 位', trigger: 'blur' },
+    ],
+    password: [
+      { required: true, message: '请输入密码', trigger: 'blur' },
+      { min: 6, max: 20, message: '密码长度 6-20 位', trigger: 'blur' },
+    ],
+    confirmPassword: [passwordRule(() => f.password)],
+  }
+  if (isMerchant.value) {
+    return {
+      ...base,
+      shopName: [
+        { required: true, message: '请输入店铺名称', trigger: 'blur' },
+        { max: 100, message: '店铺名不超过 100 字', trigger: 'blur' },
+      ],
+      contactName: [{ max: 50, message: '联系人姓名不超过 50 字', trigger: 'blur' }],
+      contactPhone: [phoneRule],
+      logo: [{ type: 'url', message: '请输入合法的 URL', trigger: 'blur' }],
+    }
+  }
+  return {
+    ...base,
+    phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }, phoneRule],
+    nickname: [{ max: 20, message: '昵称不超过 20 字', trigger: 'blur' }],
+  }
+})
 
 const onSubmit = async () => {
   if (!formRef.value) return
@@ -51,16 +88,33 @@ const onSubmit = async () => {
     if (!valid) return
     submitting.value = true
     try {
-      await userAuth.register({
-        username: form.value.username,
-        password: form.value.password,
-        phone: form.value.phone,
-        nickname: form.value.nickname || undefined,
-      })
-      ElMessage.success('注册成功，请登录')
-      router.push('/login')
-    } catch { /* 拦截器已弹错 */ }
-    finally { submitting.value = false }
+      const payload = isMerchant.value
+        ? {
+            username: merchant.username,
+            password: merchant.password,
+            role: 1,
+            shopName: merchant.shopName,
+            contactName: merchant.contactName || undefined,
+            contactPhone: merchant.contactPhone || undefined,
+            logo: merchant.logo || undefined,
+          }
+        : {
+            username: buyer.username,
+            password: buyer.password,
+            phone: buyer.phone,
+            nickname: buyer.nickname || undefined,
+            role: 2,
+          }
+      const role = await auth.register(payload)
+      const homePath = role === 'MERCHANT' ? '/merchant' : '/user'
+      const label = isMerchant.value ? '商家' : '买家'
+      ElMessage.success(`注册成功，已自动登录进入${label}端`)
+      await router.push(homePath)
+    } catch (e) {
+      // 拦截器已弹错
+    } finally {
+      submitting.value = false
+    }
   })
 }
 </script>
@@ -71,12 +125,18 @@ const onSubmit = async () => {
       <h1 class="brand">鲜锋商城</h1>
       <p class="brand-sub">注册新账号</p>
 
+      <el-tabs v-model="activeRole" class="role-tabs">
+        <el-tab-pane :name="2" label="买家注册" />
+        <el-tab-pane :name="1" label="商家入驻" />
+      </el-tabs>
+
       <el-form
         ref="formRef"
         :model="form"
         :rules="rules"
         label-width="84px"
         class="register-form"
+        :key="activeRole"
         @submit.prevent="onSubmit"
       >
         <el-form-item label="账号" prop="username">
@@ -88,14 +148,33 @@ const onSubmit = async () => {
         <el-form-item label="确认密码" prop="confirmPassword">
           <el-input v-model="form.confirmPassword" type="password" show-password placeholder="再输入一次" maxlength="20" />
         </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="form.phone" placeholder="11 位手机号" maxlength="11" />
-        </el-form-item>
-        <el-form-item label="昵称" prop="nickname">
-          <el-input v-model="form.nickname" placeholder="选填" maxlength="20" />
-        </el-form-item>
+
+        <template v-if="isMerchant">
+          <el-form-item label="店铺名称" prop="shopName">
+            <el-input v-model="form.shopName" placeholder="必填，如：鲜果园旗舰店" maxlength="100" />
+          </el-form-item>
+          <el-form-item label="联系人" prop="contactName">
+            <el-input v-model="form.contactName" placeholder="选填" maxlength="50" />
+          </el-form-item>
+          <el-form-item label="联系电话" prop="contactPhone">
+            <el-input v-model="form.contactPhone" placeholder="选填，11 位手机号" maxlength="11" />
+          </el-form-item>
+          <el-form-item label="店铺 Logo" prop="logo">
+            <el-input v-model="form.logo" placeholder="选填，图片 URL" />
+          </el-form-item>
+        </template>
+
+        <template v-else>
+          <el-form-item label="手机号" prop="phone">
+            <el-input v-model="form.phone" placeholder="11 位手机号" maxlength="11" />
+          </el-form-item>
+          <el-form-item label="昵称" prop="nickname">
+            <el-input v-model="form.nickname" placeholder="选填" maxlength="20" />
+          </el-form-item>
+        </template>
+
         <el-button type="primary" size="large" :loading="submitting" class="submit-btn" @click="onSubmit">
-          注册
+          {{ isMerchant ? '提交入驻' : '注册' }}
         </el-button>
       </el-form>
 
@@ -137,6 +216,11 @@ const onSubmit = async () => {
   font-size: 13px;
   color: #8c8c8c;
   text-align: center;
+}
+.role-tabs {
+  margin-bottom: 12px;
+  :deep(.el-tabs__nav-wrap::after) { background: transparent; }
+  :deep(.el-tabs__item) { font-size: 14px; }
 }
 .register-form {
   padding-top: 8px;

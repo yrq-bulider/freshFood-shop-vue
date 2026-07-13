@@ -21,8 +21,18 @@ export const useAuthStore = defineStore('auth', {
       this.userInfo = data.profile ?? null
       return this.role
     },
+    // 注册响应结构和登录不同：{ token, user: {id, username, role(1|2), ...} }
+    // user.role 数字映射：1=商家 → "MERCHANT"，2=买家 → "USER"
+    // 注册响应不带 shopName（商家端需要展示），从 payload 合并进来
+    async register(payload) {
+      const data = await authApi.register(payload)
+      this.token = data.token
+      this.userInfo = { ...(data.user ?? {}), ...(payload.shopName ? { shopName: payload.shopName } : {}) }
+      this.role = data.user?.role === 1 ? 'MERCHANT' : 'USER'
+      return this.role
+    },
     async logout() {
-      // API.md §4.2 ③ /auth/logout（USER token）；调用失败也不阻塞本地清理
+      // API.md §4.2 ③ 单 StpLogic 体系下，USER / MERCHANT 共用 logout
       try { await authApi.logout?.() } catch { /* 忽略 */ }
       this.clear()
     },

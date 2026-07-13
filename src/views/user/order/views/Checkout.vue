@@ -97,7 +97,7 @@ const onSubmit = async () => {
           :key="it.id"
           class="goods-row"
         >
-          <el-image :src="it.image" fit="cover" class="img">
+          <el-image :src="it.mainImage || it.image" fit="cover" class="img">
             <template #error><div class="img-fb">无图</div></template>
           </el-image>
           <div class="info">
