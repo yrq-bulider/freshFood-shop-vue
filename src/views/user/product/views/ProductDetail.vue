@@ -44,21 +44,32 @@ const loadAll = async (id) => {
 watch(productId, (id) => { if (id) loadAll(id) }, { immediate: true })
 
 const onAddCart = async () => {
-  if (!currentSku.value) return ElMessage.warning('请选择规格')
+  if (!currentSku.value) {
+    ElMessage.warning('请选择规格')
+    return false
+  }
   try {
     await addToCart(currentSku.value.id, quantity.value)
     await cart.fetchCart()
     ElMessage.success('已加入购物车')
-  } catch (e) { /* 拦截器已弹错 */ }
+    return true
+  } catch {
+    return false
+  }
 }
 
 const onBuyNow = async () => {
-  await onAddCart()
-  router.push('/cart')
+  const added = await onAddCart()
+  if (!added) return
+  router.push({ name: 'UserCart' })
 }
 
 const goReview = (orderId, productId) => {
-  router.push(`/review/create/${orderId}?productId=${productId}`)
+  router.push({
+    name: 'UserReviewCreate',
+    params: { orderId },
+    query: { productId },
+  })
 }
 </script>
 
@@ -91,6 +102,26 @@ const goReview = (orderId, productId) => {
               <div class="label">数量</div>
               <el-input-number v-model="quantity" :min="1" :max="99" size="default" />
             </div>
+            <div class="action-bar">
+              <el-button
+                class="action-btn cart-btn"
+                size="large"
+                :disabled="!currentSku"
+                @click="onAddCart"
+              >
+                <el-icon style="margin-right: 6px"><ShoppingCart /></el-icon>
+                加入购物车
+              </el-button>
+              <el-button
+                class="action-btn buy-btn"
+                type="primary"
+                size="large"
+                :disabled="!currentSku"
+                @click="onBuyNow"
+              >
+                立即购买
+              </el-button>
+            </div>
           </div>
         </div>
       </el-card>
@@ -121,7 +152,7 @@ const goReview = (orderId, productId) => {
 </template>
 
 <style lang="scss" scoped>
-.product-detail { padding: 8px 0 80px; }
+.product-detail { padding: 8px 0 24px; }
 .main { margin-bottom: 16px; }
 .top { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
 .main-img { width: 360px; aspect-ratio: 1; background: #f5f5f5; border-radius: var(--radius-md); }
@@ -149,4 +180,32 @@ const goReview = (orderId, productId) => {
 .r-name { color: var(--color-text-primary); font-weight: 500; }
 .r-time { margin-left: auto; }
 .r-content { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+.action-bar {
+  display: flex;
+  gap: 12px;
+  width: min(100%, 360px);
+  margin-top: 32px;
+}
+.action-btn {
+  flex: 1;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 6px;
+  margin: 0;
+}
+.cart-btn {
+  background: #fff7e6;
+  border-color: #ffd591;
+  color: #d46b08;
+  &:hover, &:focus {
+    background: #ffe7ba;
+    border-color: #ffc069;
+    color: #ad4e00;
+  }
+}
+.buy-btn {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border-color: var(--color-primary);
+}
 </style>

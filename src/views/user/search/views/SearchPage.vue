@@ -12,7 +12,7 @@ const hot = ['苹果', '香蕉', '车厘子', '鸡蛋', '牛奶', '蔬菜礼盒'
 const goSearch = (kw) => {
   const word = (kw ?? keyword.value).trim()
   if (!word) return
-  router.push({ path: '/search/result', query: { keyword: word } })
+  router.push({ name: 'UserSearchResult', query: { keyword: word } })
 }
 </script>
 

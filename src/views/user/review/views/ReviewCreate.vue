@@ -33,7 +33,7 @@ const onSubmit = async () => {
       content: content.value.trim(),
     })
     ElMessage.success('评价已提交')
-    router.replace(`/order/${orderId}`)
+    router.replace({ name: 'UserOrderDetail', params: { id: orderId } })
   } catch { /* 拦截器已弹错 */ }
   finally { submitting.value = false }
 }

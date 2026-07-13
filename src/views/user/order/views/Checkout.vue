@@ -65,7 +65,7 @@ const onSubmit = async () => {
       ElMessage.success('订单创建成功')
       // 清理本地选中态后跳转支付
       cartIds.value.forEach((id) => cart.toggleSelect(id, false))
-      router.replace(`/pay/${res.id}`)
+      router.replace({ name: 'UserPayment', params: { orderId: res.id } })
     } catch { /* 拦截器已弹错 */ }
     finally { submitting.value = false }
   })

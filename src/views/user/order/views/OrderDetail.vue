@@ -40,14 +40,18 @@ const timeline = computed(() => {
 const onAction = async (key) => {
   try {
     if (key === 'pay') {
-      router.push(`/pay/${orderId}`)
+      router.push({ name: 'UserPayment', params: { orderId } })
     } else if (key === 'confirm') {
       await ElMessageBox.confirm('确认已收到货？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
       await confirmOrder(orderId)
       ElMessage.success('已确认收货'); load()
     } else if (key === 'review') {
       const first = order.value?.items?.[0]
-      router.push(`/review/create/${orderId}?orderItemId=${first?.id ?? 0}`)
+      router.push({
+        name: 'UserReviewCreate',
+        params: { orderId },
+        query: { orderItemId: first?.id ?? 0 },
+      })
     }
   } catch (e) {
     if (e?.message !== 'cancel') { /* 拦截器已处理 */ }

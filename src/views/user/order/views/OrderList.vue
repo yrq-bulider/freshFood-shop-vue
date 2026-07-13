@@ -55,7 +55,7 @@ onMounted(load)
 const onAction = async ({ key, order }) => {
   try {
     if (key === 'pay') {
-      router.push(`/pay/${order.id}`)
+      router.push({ name: 'UserPayment', params: { orderId: order.id } })
       return
     } else if (key === 'confirm') {
       await ElMessageBox.confirm('确认已收到货？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
@@ -63,7 +63,11 @@ const onAction = async ({ key, order }) => {
     } else if (key === 'review') {
       // 评价需要 orderItemId（订单行 id）
       const first = order.items?.[0]
-      router.push(`/review/create/${order.id}?orderItemId=${first?.id ?? 0}`)
+      router.push({
+        name: 'UserReviewCreate',
+        params: { orderId: order.id },
+        query: { orderItemId: first?.id ?? 0 },
+      })
       return
     }
     reset(); load()
@@ -91,7 +95,7 @@ const onAction = async ({ key, order }) => {
           v-for="o in list"
           :key="o.id"
           :order="o"
-          @click="router.push(`/order/${o.id}`)"
+          @click="router.push({ name: 'UserOrderDetail', params: { id: o.id } })"
           @pay="onAction({ key: 'pay', order: o })"
           @confirm="onAction({ key: 'confirm', order: o })"
           @review="onAction({ key: 'review', order: o })"
