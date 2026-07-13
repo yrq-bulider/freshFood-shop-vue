@@ -43,7 +43,7 @@ watch(keyword, (kw) => {
     </div>
 
     <div v-if="list.length" v-loading="loading" class="grid">
-      <ProductCard v-for="p in list" :key="p.id" :product="p" />
+      <ProductCard v-for="p in list" :key="p.productId ?? p.id" :product="p" />
     </div>
     <EmptyState v-else-if="!loading" text="未找到相关商品" />
   </div>

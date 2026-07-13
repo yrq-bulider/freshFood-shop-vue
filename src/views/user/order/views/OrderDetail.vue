@@ -46,7 +46,7 @@ const onAction = async (key) => {
       ElMessage.success('已确认收货'); load()
     } else if (key === 'review') {
       const first = order.value?.items?.[0]
-      router.push(`/review/create/${orderId}?productId=${first?.productId ?? first?.id ?? 0}`)
+      router.push(`/review/create/${orderId}?orderItemId=${first?.id ?? 0}`)
     }
   } catch (e) {
     if (e?.message !== 'cancel') { /* 拦截器已处理 */ }

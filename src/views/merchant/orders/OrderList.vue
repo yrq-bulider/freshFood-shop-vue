@@ -11,7 +11,7 @@ const router = useRouter()
 const tabs = [
   { value: '', label: '全部' },
   { value: 2, label: '待发货' },
-  { value: 3, label: '已发货' },
+  { value: 3, label: '待收货' },
   { value: 4, label: '已完成' },
   { value: 5, label: '已取消' },
 ]
@@ -28,10 +28,10 @@ const load = async () => {
   try {
     const data = (await listOrders({
       status: activeTab.value === '' ? undefined : Number(activeTab.value),
-      current: pageNum.value,
-      size: pageSize,
+      pageNum: pageNum.value,
+      pageSize,
     })) ?? {}
-    list.value = data.records ?? (Array.isArray(data) ? data : [])
+    list.value = data.list ?? data.records ?? (Array.isArray(data) ? data : [])
     total.value = data.total ?? list.value.length
   } catch {
     list.value = []
@@ -50,18 +50,19 @@ const onShip = async (row) => {
       inputPattern: /\S+/,
       inputErrorMessage: '单号不能为空',
     }).catch(() => { throw new Error('cancel') })
-    await shipOrder(row.orderId, { logisticsCompany: '顺丰', trackingNo })
+    // API.md §4.9 ⑲：body { carrier, trackingNo }
+    await shipOrder(row.id, { carrier: '顺丰', trackingNo })
     ElMessage.success('已发货')
     load()
   } catch (e) { if (e?.message !== 'cancel') { /* 拦截器已处理 */ } }
 }
 
 const onDetail = (row) => {
-  router.push(`/merchant/orders/${row.orderId}`)
+  router.push(`/merchant/orders/${row.id}`)
 }
 
 const statusLabel = (s) => {
-  const map = { 1: '待付款', 2: '待发货', 3: '已发货', 4: '已完成', 5: '已取消' }
+  const map = { 1: '待付款', 2: '待发货', 3: '待收货', 4: '已完成', 5: '已取消' }
   return map[s] ?? '未知'
 }
 const statusType = (s) => {
@@ -85,7 +86,7 @@ const statusType = (s) => {
     <LoadingMask :show="loading && !list.length" text="加载订单...">
       <el-card v-if="list.length" class="table-card">
         <el-table :data="list" stripe @row-click="onDetail" style="cursor: pointer">
-          <el-table-column prop="orderId" label="订单号" width="160" />
+          <el-table-column prop="orderNo" label="订单号" width="180" />
           <el-table-column prop="userName" label="买家" width="120" />
           <el-table-column prop="totalAmount" label="金额" width="120">
             <template #default="{ row }">¥{{ Number(row.totalAmount ?? 0).toFixed(2) }}</template>

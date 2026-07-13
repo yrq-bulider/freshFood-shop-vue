@@ -22,14 +22,14 @@ const load = async () => {
   loading.value = true
   try {
     const [pendingShip, shipping, total] = await Promise.all([
-      listOrders({ status: 2, current: 1, pageSize: 1 }).catch(() => null),
-      listOrders({ status: 3, current: 1, pageSize: 1 }).catch(() => null),
-      listOrders({ current: 1, pageSize: 5 }).catch(() => null),
+      listOrders({ status: 2, pageNum: 1, pageSize: 1 }).catch(() => null),
+      listOrders({ status: 3, pageNum: 1, pageSize: 1 }).catch(() => null),
+      listOrders({ pageNum: 1, pageSize: 5 }).catch(() => null),
     ])
     kpi.value.pendingShip = pendingShip?.total ?? 0
     kpi.value.shipping = shipping?.total ?? 0
     kpi.value.totalOrders = total?.total ?? 0
-    recentOrders.value = total?.records ?? []
+    recentOrders.value = total?.list ?? total?.records ?? []
   } catch (e) {
     ElMessage.error('加载工作台失败：' + (e?.message ?? ''))
   } finally {
@@ -89,7 +89,7 @@ onMounted(load)
           </div>
         </template>
         <el-table v-if="recentOrders.length" :data="recentOrders" stripe>
-          <el-table-column prop="orderId" label="订单号" width="180" />
+          <el-table-column prop="orderNo" label="订单号" width="180" />
           <el-table-column prop="userName" label="买家" width="120" />
           <el-table-column label="金额" width="120">
             <template #default="{ row }">{{ fmtMoney(row.totalAmount) }}</template>

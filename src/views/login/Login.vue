@@ -23,9 +23,9 @@ const onSubmit = async () => {
     loading.value = true
     try {
       const role = await auth.login(form.username, form.password)
-      const nameMap = { user: '用户端', merchant: '商家端' }
+      const nameMap = { USER: '用户端', MERCHANT: '商家端' }
       ElMessage.success(`欢迎回来，进入${nameMap[role] || '用户端'}`)
-      router.push(`/${role}`)
+      router.push(auth.homePath)
     } catch { /* 拦截器已弹错 */ }
     finally { loading.value = false }
   })

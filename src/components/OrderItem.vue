@@ -29,7 +29,7 @@ const onAction = (key) => emit(key)
 <template>
   <div class="order-item" @click="emit('click', order)">
     <div class="header">
-      <span class="shop">订单号 {{ order.orderId }}</span>
+      <span class="shop">订单号 {{ order.orderId || order.orderNo }}</span>
       <StatusTag :status="order.status" />
     </div>
 

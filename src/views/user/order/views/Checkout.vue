@@ -57,7 +57,7 @@ const onSubmit = async () => {
     submitting.value = true
     try {
       const res = await createOrder({
-        cartItemIds: cartIds.value,
+        cartIds: cartIds.value,
         receiverName: form.receiverName,
         receiverPhone: form.receiverPhone,
         receiverAddress: form.receiverAddress,
@@ -65,7 +65,7 @@ const onSubmit = async () => {
       ElMessage.success('订单创建成功')
       // 清理本地选中态后跳转支付
       cartIds.value.forEach((id) => cart.toggleSelect(id, false))
-      router.replace(`/pay/${res.orderId ?? res.id}`)
+      router.replace(`/pay/${res.id}`)
     } catch { /* 拦截器已弹错 */ }
     finally { submitting.value = false }
   })

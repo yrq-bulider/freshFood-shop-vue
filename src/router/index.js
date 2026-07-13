@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 import userRoutes from './user'
 import merchantRoutes from './merchant'
 
-const roleHome = (role) => `/${role}`
+const roleHome = (role) => (role === 'MERCHANT' ? '/merchant' : '/user')
 
 const routes = [
   { path: '/login', name: 'Login', component: () => import('@/views/login/Login.vue'), meta: { public: true } },
@@ -12,13 +12,13 @@ const routes = [
     path: '/user',
     component: () => import('@/layouts/UserLayout.vue'),
     children: userRoutes,
-    meta: { role: 'user' },
+    meta: { role: 'USER' },
   },
   {
     path: '/merchant',
     component: () => import('@/layouts/MerchantLayout.vue'),
     children: merchantRoutes,
-    meta: { role: 'merchant' },
+    meta: { role: 'MERCHANT' },
   },
   {
     path: '/',

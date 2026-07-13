@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { getOrder, shipOrder } from '@/api/merchant/order'
 import LoadingMask from '@/components/LoadingMask.vue'
 
@@ -13,7 +13,7 @@ const loading = ref(false)
 const shipping = ref(false)
 const shipDialog = ref(false)
 const shipForm = reactive({
-  logisticsCompany: '顺丰',
+  carrier: '顺丰',
   trackingNo: '',
 })
 
@@ -26,16 +26,18 @@ const load = async () => {
 }
 
 const onShipOpen = () => {
-  shipForm.logisticsCompany = '顺丰'
+  shipForm.carrier = '顺丰'
   shipForm.trackingNo = ''
   shipDialog.value = true
 }
 
 const onShipSubmit = async () => {
   if (!shipForm.trackingNo) { ElMessage.warning('请输入物流单号'); return }
+  if (!shipForm.carrier) { ElMessage.warning('请选择物流公司'); return }
   shipping.value = true
   try {
-    await shipOrder(order.value.orderId, { ...shipForm })
+    // API.md §4.9 ⑲：POST /merchant/orders/{id}/ship，body { carrier, trackingNo }
+    await shipOrder(order.value.id, { ...shipForm })
     ElMessage.success('已发货')
     shipDialog.value = false
     load()
@@ -44,7 +46,7 @@ const onShipSubmit = async () => {
 }
 
 const statusLabel = (s) => {
-  const map = { 1: '待付款', 2: '待发货', 3: '已发货', 4: '已完成', 5: '已取消' }
+  const map = { 1: '待付款', 2: '待发货', 3: '待收货', 4: '已完成', 5: '已取消' }
   return map[s] ?? '未知'
 }
 const statusType = (s) => {
@@ -68,11 +70,11 @@ onMounted(load)
           </div>
         </template>
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="订单号">{{ order.orderId }}</el-descriptions-item>
+          <el-descriptions-item label="订单号">{{ order.orderNo ?? order.orderId }}</el-descriptions-item>
           <el-descriptions-item label="买家">{{ order.userName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="收货人">{{ order.receiverName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="电话">{{ order.receiverPhone ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="地址" :span="2">{{ order.address ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="地址" :span="2">{{ order.receiverAddress ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="下单时间">{{ order.createTime ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="备注">{{ order.remark ?? '-' }}</el-descriptions-item>
         </el-descriptions>
@@ -88,7 +90,7 @@ onMounted(load)
           </el-table-column>
           <el-table-column prop="quantity" label="数量" width="80" />
           <el-table-column label="小计" width="120">
-            <template #default="{ row }">¥{{ ((row.price ?? 0) * (row.quantity ?? 0)).toFixed(2) }}</template>
+            <template #default="{ row }">¥{{ ((Number(row.price ?? 0)) * (row.quantity ?? 0)).toFixed(2) }}</template>
           </el-table-column>
         </el-table>
         <div class="total">
@@ -97,11 +99,11 @@ onMounted(load)
         </div>
       </el-card>
 
-      <el-card v-if="order.logistics" class="items-card">
+      <el-card v-if="order.trackingNo" class="items-card">
         <template #header><span>物流信息</span></template>
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="物流公司">{{ order.logistics.logisticsCompany }}</el-descriptions-item>
-          <el-descriptions-item label="单号">{{ order.logistics.trackingNo }}</el-descriptions-item>
+          <el-descriptions-item label="物流公司">{{ order.carrier ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="单号">{{ order.trackingNo ?? '-' }}</el-descriptions-item>
         </el-descriptions>
       </el-card>
 
@@ -112,8 +114,8 @@ onMounted(load)
 
     <el-dialog v-model="shipDialog" title="发货" width="420px">
       <el-form :model="shipForm" label-width="100px">
-        <el-form-item label="物流公司">
-          <el-select v-model="shipForm.logisticsCompany" style="width: 100%">
+        <el-form-item label="物流公司" required>
+          <el-select v-model="shipForm.carrier" style="width: 100%">
             <el-option label="顺丰" value="顺丰" />
             <el-option label="圆通" value="圆通" />
             <el-option label="中通" value="中通" />

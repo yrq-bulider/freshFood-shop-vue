@@ -20,7 +20,7 @@ watch(categoryId, (id) => { if (id) reload({ categoryId: id }) }, { immediate: t
 <template>
   <div class="product-list">
     <div v-if="list.length" v-loading="loading" class="grid">
-      <ProductCard v-for="p in list" :key="p.id" :product="p" />
+      <ProductCard v-for="p in list" :key="p.productId ?? p.id" :product="p" />
     </div>
     <EmptyState v-else-if="!loading" text="该分类暂无商品" />
   </div>

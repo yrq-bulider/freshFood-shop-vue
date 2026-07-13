@@ -35,8 +35,8 @@ const load = async () => {
   if (loading.value || finished.value) return
   loading.value = true
   try {
-    const data = (await listOrders({ status: activeTab.value, current: pageNum.value, pageSize })) ?? {}
-    const items = data.records ?? (Array.isArray(data) ? data : [])
+    const data = (await listOrders({ status: activeTab.value, pageNum: pageNum.value, pageSize })) ?? {}
+    const items = data.list ?? data.records ?? (Array.isArray(data) ? data : [])
     if (pageNum.value === 1) list.value = items
     else list.value.push(...items)
     if (items.length < pageSize) finished.value = true
@@ -55,15 +55,15 @@ onMounted(load)
 const onAction = async ({ key, order }) => {
   try {
     if (key === 'pay') {
-      router.push(`/pay/${order.orderId}`)
+      router.push(`/pay/${order.id}`)
       return
     } else if (key === 'confirm') {
       await ElMessageBox.confirm('确认已收到货？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
-      await confirmOrder(order.orderId)
+      await confirmOrder(order.id)
     } else if (key === 'review') {
-      // 精简版评价只需 orderId + productId，取第一项的商品 id
+      // 评价需要 orderItemId（订单行 id）
       const first = order.items?.[0]
-      router.push(`/review/create/${order.orderId}?productId=${first?.productId ?? first?.id ?? 0}`)
+      router.push(`/review/create/${order.id}?orderItemId=${first?.id ?? 0}`)
       return
     }
     reset(); load()
@@ -89,9 +89,9 @@ const onAction = async ({ key, order }) => {
       <div v-if="list.length" class="list">
         <OrderItem
           v-for="o in list"
-          :key="o.orderId"
+          :key="o.id"
           :order="o"
-          @click="router.push(`/order/${o.orderId}`)"
+          @click="router.push(`/order/${o.id}`)"
           @pay="onAction({ key: 'pay', order: o })"
           @confirm="onAction({ key: 'confirm', order: o })"
           @review="onAction({ key: 'review', order: o })"

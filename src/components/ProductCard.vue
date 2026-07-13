@@ -7,7 +7,7 @@ defineProps({
 })
 
 const router = useRouter()
-const goDetail = () => router.push(`/user/product/${props.product.id}`)
+const goDetail = () => router.push(`/user/product/${props.product.productId ?? props.product.id}`)
 </script>
 
 <template>
@@ -20,9 +20,9 @@ const goDetail = () => router.push(`/user/product/${props.product.id}`)
     <div class="info">
       <div class="name" :title="product.name">{{ product.name }}</div>
       <div class="price-row">
-        <PriceText :value="product.price" size="lg" color="danger" />
+        <PriceText :value="product.minPrice ?? product.price" size="lg" color="danger" />
         <PriceText
-          v-if="product.originalPrice && product.originalPrice !== product.price"
+          v-if="product.originalPrice && product.originalPrice !== (product.minPrice ?? product.price)"
           :value="product.originalPrice"
           size="sm"
           color="regular"
