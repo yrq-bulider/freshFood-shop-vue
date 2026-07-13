@@ -20,7 +20,7 @@ const sortOptions = [
   { value: 'sales_desc', label: '销量优先' },
   { value: 'price_asc', label: '价格升序' },
   { value: 'price_desc', label: '价格降序' },
-  { value: 'rating_desc', label: '好评优先' },
+  { value: 'new', label: '最新上架' },
 ]
 
 const onSortChange = (v) => {

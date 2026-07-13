@@ -1,9 +1,8 @@
 <script setup>
 import PriceText from '@/components/PriceText.vue'
 
-const props = defineProps({
+defineProps({
   item: { type: Object, required: true },
-  // 期望: { id, skuId, productName, spec, price, quantity, selected, valid, stock, image }
 })
 const emit = defineEmits(['select', 'update:qty', 'remove'])
 
@@ -35,7 +34,7 @@ const onChange = (val) => emit('update:qty', val)
         :disabled="!item.valid"
         @change="onChange"
       />
-      <el-link type="danger" :underline="false" @click="emit('remove')">删除</el-link>
+      <el-link type="info" :underline="false" class="delete-link" @click="emit('remove')">删除</el-link>
     </div>
   </div>
 </template>
@@ -43,16 +42,18 @@ const onChange = (val) => emit('update:qty', val)
 <style lang="scss" scoped>
 .cart-item {
   display: grid;
-  grid-template-columns: 32px 80px 1fr auto;
+  grid-template-columns: 32px 84px 1fr auto;
   gap: 12px;
   padding: 12px;
   background: #fff;
   border-radius: var(--radius-md);
   align-items: center;
-  &.invalid { opacity: 0.6; }
+  box-shadow: var(--shadow-card);
+  transition: opacity 0.2s;
+  &.invalid { opacity: 0.55; }
 }
 .cover {
-  width: 80px;
+  width: 84px;
   aspect-ratio: 1;
   background: #f5f5f5;
   border-radius: var(--radius-sm);
@@ -64,22 +65,38 @@ const onChange = (val) => emit('update:qty', val)
   width: 100%;
   height: 100%;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: #bfbfbf;
+  background: #fafafa;
 }
-.name { font-size: 14px; }
+.name {
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .spec {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-secondary);
   margin-top: 4px;
 }
 .invalid-tag {
   color: var(--color-danger);
-  font-size: 12px;
+  font-size: 11px;
   margin-top: 4px;
 }
 .right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.delete-link {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  &:hover { color: var(--color-danger); }
 }
 </style>

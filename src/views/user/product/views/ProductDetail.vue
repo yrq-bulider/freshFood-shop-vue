@@ -1,13 +1,13 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getProductDetail, getProductRecommendations } from '@/api/user/product'
+import { getProductDetail } from '@/api/user/product'
 import { addToCart } from '@/api/user/cart'
 import { useCartStore } from '@/views/user/cart/store'
 import PriceText from '@/components/PriceText.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import ProductCard from '@/components/ProductCard.vue'
+import RatingStars from '@/components/RatingStars.vue'
 import SkuSelector from '../components/SkuSelector.vue'
 
 const route = useRoute()
@@ -19,8 +19,6 @@ const loading = ref(false)
 const selectedSkuId = ref(null)
 const quantity = ref(1)
 const activeTab = ref('detail')
-const recommend = ref([])
-const reviews = ref([])
 
 const productId = computed(() => Number(route.params.id))
 
@@ -29,15 +27,13 @@ const currentSku = computed(() => {
   return skus.find(s => s.id === selectedSkuId.value) ?? skus[0] ?? null
 })
 
+const reviews = computed(() => product.value?.reviews ?? [])
+
 const loadAll = async (id) => {
   loading.value = true
   try {
-    const [detail, rec] = await Promise.all([
-      getProductDetail(id).catch(() => null),
-      getProductRecommendations(id).catch(() => []),
-    ])
+    const detail = await getProductDetail(id).catch(() => null)
     product.value = detail
-    recommend.value = rec ?? []
     const skus = detail?.skus ?? []
     if (skus.length) selectedSkuId.value = skus[0].id
   } finally {
@@ -60,6 +56,10 @@ const onBuyNow = async () => {
   await onAddCart()
   router.push('/cart')
 }
+
+const goReview = (orderId, productId) => {
+  router.push(`/review/create/${orderId}?productId=${productId}`)
+}
 </script>
 
 <template>
@@ -77,16 +77,15 @@ const onBuyNow = async () => {
             </div>
             <div class="meta">
               <span>销量 {{ product.sales ?? 0 }}+</span>
-              <span>好评率 {{ product.ratingStats?.goodRate ?? '-' }}</span>
-              <span>产地 {{ product.origin ?? '-' }}</span>
+              <span v-if="product.origin">产地 {{ product.origin }}</span>
             </div>
             <div v-if="product.afterSalesTags?.length" class="tags">
               <el-tag v-for="t in product.afterSalesTags" :key="t" type="success" size="small">{{ t }}</el-tag>
             </div>
 
-            <div class="sku">
+            <div v-if="product.skus?.length" class="sku">
               <div class="label">规格</div>
-              <SkuSelector v-if="product.skus?.length" v-model="selectedSkuId" :skus="product.skus" />
+              <SkuSelector v-model="selectedSkuId" :skus="product.skus" />
             </div>
             <div class="qty">
               <div class="label">数量</div>
@@ -102,17 +101,20 @@ const onBuyNow = async () => {
             <div class="desc" v-html="product.description || '暂无详情'" />
           </el-tab-pane>
           <el-tab-pane :label="`评价 (${reviews.length})`" name="reviews">
-            <el-empty v-if="!reviews.length" description="暂无评价" />
+            <div v-if="!reviews.length" class="muted">暂无评价</div>
+            <div v-else class="review-list">
+              <div v-for="r in reviews" :key="r.id" class="review-item">
+                <div class="r-head">
+                  <span class="r-name">{{ r.username || '用户' }}</span>
+                  <RatingStars :model-value="r.rating" :readonly="true" :size="16" />
+                  <span class="r-time">{{ r.createTime }}</span>
+                </div>
+                <div class="r-content">{{ r.content }}</div>
+              </div>
+            </div>
           </el-tab-pane>
         </el-tabs>
       </el-card>
-
-      <div v-if="recommend.length" class="recommend">
-        <h3>相关推荐</h3>
-        <div class="grid">
-          <ProductCard v-for="p in recommend" :key="p.id" :product="p" />
-        </div>
-      </div>
     </template>
     <EmptyState v-else-if="!loading" text="商品不存在" />
   </div>
@@ -139,10 +141,12 @@ const onBuyNow = async () => {
 .label { font-size: 14px; color: var(--color-text-regular); width: 36px; }
 .tabs-card { margin-bottom: 16px; }
 .desc { line-height: 1.8; }
-.recommend h3 { font-size: 16px; margin: 24px 0 12px; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
-}
+.muted { color: var(--color-text-secondary); padding: 12px 0; font-size: 13px; }
+.review-list { display: flex; flex-direction: column; gap: 12px; }
+.review-item { padding: 10px 0; border-bottom: 1px dashed #f0f0f0; }
+.review-item:last-child { border-bottom: none; }
+.r-head { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-secondary); }
+.r-name { color: var(--color-text-primary); font-weight: 500; }
+.r-time { margin-left: auto; }
+.r-content { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
 </style>

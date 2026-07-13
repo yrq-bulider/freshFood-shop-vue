@@ -2,25 +2,19 @@
 import { useRouter } from 'vue-router'
 import PriceText from './PriceText.vue'
 
-const props = defineProps({
+defineProps({
   product: { type: Object, required: true },
-  // 期望 product: { id, name, mainImage, price, sales, originalPrice? }
 })
 
 const router = useRouter()
-const goDetail = () => router.push(`/product/${props.product.id}`)
+const goDetail = () => router.push(`/user/product/${props.product.id}`)
 </script>
 
 <template>
-  <el-card shadow="hover" class="product-card" @click="goDetail">
-    <el-image
-      :src="product.mainImage"
-      fit="cover"
-      class="cover"
-      lazy
-    >
+  <div class="product-card" @click="goDetail">
+    <el-image :src="product.mainImage" fit="cover" class="cover" lazy>
       <template #error>
-        <div class="img-fallback">暂无图</div>
+        <div class="img-fallback">暂无图片</div>
       </template>
     </el-image>
     <div class="info">
@@ -34,32 +28,37 @@ const goDetail = () => router.push(`/product/${props.product.id}`)
           color="regular"
         />
       </div>
-      <div class="meta">
-        <span>已售 {{ product.sales ?? 0 }}+</span>
-      </div>
+      <div class="meta">已售 {{ product.sales ?? 0 }}</div>
     </div>
-  </el-card>
+  </div>
 </template>
 
 <style lang="scss" scoped>
 .product-card {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s;
-  border: none;
-  &:hover { transform: translateY(-2px); }
-  :deep(.el-card__body) { padding: 8px; }
+  transition: border-color 0.15s;
+
+  &:hover { border-color: var(--color-primary); }
 }
 .cover {
   width: 100%;
   aspect-ratio: 1;
-  background: #f5f5f5;
-  border-radius: var(--radius-sm);
+  display: block;
+  background: #fafafa;
 }
 .img-fallback {
+  width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%; color: var(--color-text-secondary);
+  font-size: 12px;
+  color: #bfbfbf;
+  background: #fafafa;
 }
-.info { padding: 8px 4px 4px; }
+.info {
+  padding: 10px;
+}
 .name {
   font-size: 13px;
   color: var(--color-text-primary);
@@ -71,10 +70,15 @@ const goDetail = () => router.push(`/product/${props.product.id}`)
   line-height: 1.4;
   min-height: 36px;
 }
-.price-row { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+}
 .meta {
-  font-size: 12px;
-  color: var(--color-text-secondary);
+  font-size: 11px;
+  color: #8c8c8c;
   margin-top: 4px;
 }
 </style>

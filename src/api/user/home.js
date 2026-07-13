@@ -1,5 +1,4 @@
 import request from '../request'
 
-export const getBanners = () => request.get('/v1/home/banners')
-export const getCategories = () => request.get('/v1/home/categories')
-export const getRecommendations = () => request.get('/v1/home/recommendations')
+// 首页分类（接口文档 §2.2，banner/推荐/热搜词前端硬编码）
+export const getCategories = () => request.get('/home/categories')

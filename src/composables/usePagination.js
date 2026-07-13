@@ -3,7 +3,7 @@ import { useRequest } from './useRequest'
 
 /**
  * 分页 hook：分页参数 + 数据列表 + 加载更多
- * @param {(params: {pageNum,pageSize,...}) => Promise<{list,total,pageNum,pageSize,pages}>} fetcher
+ * @param {(params: {current,size,...}) => Promise<{records,total,current,size,pages}>} fetcher
  * @param {object} [options]
  * @param {number} [options.pageSize=10]
  * @param {object} [options.extra]    // 额外请求参数（搜索词、筛选）
@@ -12,8 +12,8 @@ import { useRequest } from './useRequest'
 export function usePagination(fetcher, options = {}) {
   const pageSize = options.pageSize ?? 10
   const params = reactive({
-    pageNum: 1,
-    pageSize,
+    current: 1,
+    size: pageSize,
     ...(options.extra ?? {}),
   })
   const list = ref([])
@@ -23,18 +23,19 @@ export function usePagination(fetcher, options = {}) {
   const fetchPage = async (reset = false) => {
     if (reset) {
       list.value = []
-      params.pageNum = 1
+      params.current = 1
       finished.value = false
     }
     if (finished.value) return
     const res = await fetcher({ ...params })
     if (!res) return
-    list.value.push(...(res.list ?? []))
+    const records = res.records ?? []
+    list.value.push(...records)
     total.value = res.total ?? 0
-    if (list.value.length >= total.value || (res.list?.length ?? 0) < params.pageSize) {
+    if (list.value.length >= total.value || records.length < params.size) {
       finished.value = true
     } else {
-      params.pageNum += 1
+      params.current += 1
     }
   }
 

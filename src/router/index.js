@@ -2,12 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import userRoutes from './user'
 import merchantRoutes from './merchant'
-import adminRoutes from './admin'
 
 const roleHome = (role) => `/${role}`
 
 const routes = [
   { path: '/login', name: 'Login', component: () => import('@/views/login/Login.vue'), meta: { public: true } },
+  { path: '/register', name: 'Register', component: () => import('@/views/register/Register.vue'), meta: { public: true } },
   {
     path: '/user',
     component: () => import('@/layouts/UserLayout.vue'),
@@ -19,12 +19,6 @@ const routes = [
     component: () => import('@/layouts/MerchantLayout.vue'),
     children: merchantRoutes,
     meta: { role: 'merchant' },
-  },
-  {
-    path: '/admin',
-    component: () => import('@/layouts/AdminLayout.vue'),
-    children: adminRoutes,
-    meta: { role: 'admin' },
   },
   {
     path: '/',

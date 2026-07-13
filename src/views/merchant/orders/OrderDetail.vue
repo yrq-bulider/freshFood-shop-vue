@@ -2,7 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getOrder, confirmOrder, rejectOrder, shipOrder } from '@/api/merchant/order'
+import { getOrder, shipOrder } from '@/api/merchant/order'
 import LoadingMask from '@/components/LoadingMask.vue'
 
 const route = useRoute()
@@ -25,26 +25,6 @@ const load = async () => {
   finally { loading.value = false }
 }
 
-const onConfirm = async () => {
-  try {
-    await confirmOrder(order.value.orderId)
-    ElMessage.success('已接单')
-    load()
-  } catch { /* 拦截器已处理 */ }
-}
-
-const onReject = async () => {
-  try {
-    const { value: reason } = await ElMessageBox.prompt('请输入拒绝原因', '拒绝订单', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-    }).catch(() => { throw new Error('cancel') })
-    await rejectOrder(order.value.orderId, reason)
-    ElMessage.success('已拒单')
-    load()
-  } catch (e) { if (e?.message !== 'cancel') { /* 拦截器已处理 */ } }
-}
-
 const onShipOpen = () => {
   shipForm.logisticsCompany = '顺丰'
   shipForm.trackingNo = ''
@@ -64,7 +44,7 @@ const onShipSubmit = async () => {
 }
 
 const statusLabel = (s) => {
-  const map = { 1: '待接单', 2: '待发货', 3: '已发货', 4: '已完成', 5: '已取消' }
+  const map = { 1: '待付款', 2: '待发货', 3: '已发货', 4: '已完成', 5: '已取消' }
   return map[s] ?? '未知'
 }
 const statusType = (s) => {
@@ -126,8 +106,6 @@ onMounted(load)
       </el-card>
 
       <div class="actions">
-        <el-button v-if="order.status === 1" type="success" @click="onConfirm">接单</el-button>
-        <el-button v-if="order.status === 1" type="danger" @click="onReject">拒单</el-button>
         <el-button v-if="order.status === 2" type="primary" @click="onShipOpen">发货</el-button>
       </div>
     </div>

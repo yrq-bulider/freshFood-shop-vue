@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getOrder, cancelOrder, confirmOrder, rebuyOrder } from '@/api/user/order'
+import { ElMessageBox } from 'element-plus'
+import { getOrder, confirmOrder } from '@/api/user/order'
 import OrderItem from '@/components/OrderItem.vue'
 import LoadingMask from '@/components/LoadingMask.vue'
 
@@ -38,11 +38,7 @@ const timeline = computed(() => {
 
 const onAction = async (key) => {
   try {
-    if (key === 'cancel') {
-      await ElMessageBox.confirm('确认取消该订单？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
-      await cancelOrder(orderId)
-      ElMessage.success('已取消'); load()
-    } else if (key === 'pay') {
+    if (key === 'pay') {
       router.push(`/pay/${orderId}`)
     } else if (key === 'confirm') {
       await ElMessageBox.confirm('确认已收到货？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
@@ -50,12 +46,7 @@ const onAction = async (key) => {
       ElMessage.success('已确认收货'); load()
     } else if (key === 'review') {
       const first = order.value?.items?.[0]
-      router.push(`/review/create/${first?.id ?? 0}?orderId=${orderId}`)
-    } else if (key === 'rebuy') {
-      await rebuyOrder(orderId)
-      ElMessage.success('商品已加入购物车')
-    } else if (key === 'logistics') {
-      router.push(`/order/${orderId}/logistics`)
+      router.push(`/review/create/${orderId}?productId=${first?.productId ?? first?.id ?? 0}`)
     }
   } catch (e) {
     if (e?.message !== 'cancel') { /* 拦截器已处理 */ }
@@ -70,14 +61,12 @@ const onAction = async (key) => {
         <OrderItem :order="order" :show-actions="false" />
       </div>
 
-      <div v-if="order.address" class="info-card">
+      <div v-if="order.receiverName" class="info-card">
         <div class="info-title">收货信息</div>
         <div class="info-row">
-          <span>{{ order.address.receiverName }} {{ order.address.phone }}</span>
+          <span>{{ order.receiverName }} {{ order.receiverPhone }}</span>
         </div>
-        <div class="info-row addr">
-          {{ order.address.province }}{{ order.address.city }}{{ order.address.district }} {{ order.address.detail }}
-        </div>
+        <div class="info-row addr">{{ order.receiverAddress }}</div>
       </div>
 
       <div class="info-card">
@@ -97,10 +86,7 @@ const onAction = async (key) => {
       </div>
 
       <div class="bottom-bar">
-        <el-button v-if="order.status === 3" @click="onAction('logistics')">查看物流</el-button>
-        <el-button v-if="order.status === 1" @click="onAction('cancel')">取消订单</el-button>
         <el-button v-if="order.status === 4" @click="onAction('review')">去评价</el-button>
-        <el-button v-if="order.status === 5" @click="onAction('rebuy')">再次购买</el-button>
         <el-button v-if="order.status === 3" type="primary" @click="onAction('confirm')">确认收货</el-button>
         <el-button v-if="order.status === 1" type="primary" @click="onAction('pay')">去支付</el-button>
       </div>

@@ -23,38 +23,50 @@ const onRemove = async (item) => {
   try {
     await ElMessageBox.confirm(`删除「${item.productName}」？`, '提示', {
       type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
     })
     await cart.removeItem(item.id)
-  } catch {
-    /* cancel */
-  }
+  } catch { /* cancel */ }
 }
 
 const goCheckout = () => {
   if (!cart.selectedItems.length) return
   router.push('/checkout?cartIds=' + cart.selectedIds.join(','))
 }
+
+const goShopping = () => router.push('/user/home')
 </script>
 
 <template>
   <div class="cart-page">
-    <div v-if="cart.list.length" class="cart-list">
+    <div v-if="cart.loading && !cart.list.length" class="loading-tip">加载中…</div>
+
+    <div v-else-if="cart.list.length">
       <div class="select-all">
-        <el-checkbox v-model="allSelected">全选</el-checkbox>
+        <el-checkbox v-model="allSelected">
+          <span class="all-text">全选</span>
+        </el-checkbox>
         <span v-if="cart.invalidCount" class="invalid-tip">
           含 {{ cart.invalidCount }} 件失效商品
         </span>
       </div>
-      <CartItem
-        v-for="item in cart.list"
-        :key="item.id"
-        :item="item"
-        @select="(v) => onSelect(item, v)"
-        @update:qty="(v) => onQty(item, v)"
-        @remove="onRemove(item)"
-      />
+      <div class="cart-list">
+        <CartItem
+          v-for="item in cart.list"
+          :key="item.id"
+          :item="item"
+          @select="(v) => onSelect(item, v)"
+          @update:qty="(v) => onQty(item, v)"
+          @remove="onRemove(item)"
+        />
+      </div>
     </div>
-    <EmptyState v-else text="购物车空空如也" />
+
+    <div v-else class="empty-state">
+      <p class="empty-text">购物车空空如也</p>
+      <el-button type="primary" @click="goShopping">去逛逛</el-button>
+    </div>
 
     <div v-if="cart.list.length" class="footer">
       <div class="amount">
@@ -64,6 +76,7 @@ const goCheckout = () => {
         type="primary"
         size="large"
         :disabled="!cart.selectedItems.length"
+        class="checkout-btn"
         @click="goCheckout"
       >
         去结算({{ cart.selectedIds.length }})
@@ -74,14 +87,27 @@ const goCheckout = () => {
 
 <style lang="scss" scoped>
 .cart-page { padding: 8px 0 80px; }
+
+.loading-tip {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 40px 0;
+  font-size: 13px;
+}
+
 .select-all {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   background: #fff;
   border-radius: var(--radius-md);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-card);
+}
+.all-text {
+  font-size: 14px;
+  color: var(--color-text-primary);
 }
 .invalid-tip {
   font-size: 12px;
@@ -90,23 +116,42 @@ const goCheckout = () => {
 .cart-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+}
+.empty-text {
+  color: #8c8c8c;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
 .footer {
   position: fixed;
   bottom: var(--tabbar-height);
   left: 0;
   right: 0;
   background: #fff;
-  padding: 12px 24px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
-  z-index: 5;
+  border-top: 1px solid #e8e8e8;
+  z-index: 50;
 }
 .amount {
   font-size: 14px;
   color: var(--color-text-regular);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.checkout-btn {
+  min-width: 110px;
 }
 </style>

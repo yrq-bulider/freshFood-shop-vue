@@ -1,7 +1,4 @@
 import request from '../request'
 
-export const getHotWords = () => request.get('/v1/search/hot-words')
-export const searchProducts = (params) => request.get('/v1/search/products', { params })
-export const getSearchHistory = () => request.get('/v1/search/history')
-export const deleteAllHistory = () => request.delete('/v1/search/history')
-export const deleteHistory = (id) => request.delete(`/v1/search/history/${id}`)
+// 搜索商品（接口文档 §2.4），keyword/categoryId/minPrice/maxPrice/sort/pageNum/pageSize
+export const searchProducts = (params) => request.get('/search/products', { params })

@@ -9,23 +9,18 @@ export const useAuthStore = defineStore('auth', {
   }),
   getters: {
     isLoggedIn: (s) => !!s.token && !!s.role,
-    homePath: (s) => s.role ? `/${s.role}` : '/login',
+    homePath: (s) => (s.role ? `/${s.role}` : '/login'),
   },
   actions: {
-    async login(account, password) {
-      const data = await authApi.login({ account, password })
+    async login(username, password) {
+      const data = await authApi.login({ username, password })
       this.token = data.token
-      this.role = data.role || 'user'
-      this.userInfo = data.userInfo ?? null
+      this.role = (data.role || 'USER').toLowerCase()
+      this.userInfo = data.profile ?? null
       return this.role
     },
-    async fetchProfile() {
-      try {
-        this.userInfo = (await authApi.getProfile()) ?? null
-      } catch { /* 静默 */ }
-    },
     async logout() {
-      try { await authApi.logout() } catch { /* 静默 */ }
+      // 精简版无 logout 接口，本地清即可
       this.clear()
     },
     clear() {

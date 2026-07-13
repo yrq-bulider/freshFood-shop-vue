@@ -1,34 +1,66 @@
 <script setup>
 import { useRouter } from 'vue-router'
 
-const props = defineProps({
+defineProps({
   banners: { type: Array, default: () => [] },
-  // 期望: [{ id, image, title, linkType, linkTarget }]
 })
 
 const router = useRouter()
 const onClick = (b) => {
-  if (b.linkType === 'PRODUCT') router.push(`/product/${b.linkTarget}`)
-  else if (b.linkType === 'CATEGORY') router.push(`/category/${b.linkTarget}`)
-  // NONE / URL 暂不处理
+  if (b.linkType === 'PRODUCT') router.push(`/user/product/${b.linkTarget}`)
+  else if (b.linkType === 'CATEGORY') router.push(`/user/category/${b.linkTarget}`)
 }
 </script>
 
 <template>
-  <el-carousel v-if="banners.length" height="200px" indicator-position="outside" arrow="always">
-    <el-carousel-item v-for="b in banners" :key="b.id" @click="onClick(b)">
-      <el-image :src="b.image" fit="cover" class="banner-img">
-        <template #error><div class="banner-fallback">{{ b.title || 'Banner' }}</div></template>
-      </el-image>
-    </el-carousel-item>
-  </el-carousel>
-  <el-empty v-else description="暂无轮播图" />
+  <div v-if="banners.length" class="banner-wrap">
+    <el-carousel height="180px" indicator-position="outside" arrow="always" :autoplay="true" :interval="4000">
+      <el-carousel-item v-for="b in banners" :key="b.id" @click="onClick(b)">
+        <el-image :src="b.image" fit="cover" class="banner-img">
+          <template #error>
+            <div class="banner-fallback">{{ b.title || 'Banner' }}</div>
+          </template>
+        </el-image>
+      </el-carousel-item>
+    </el-carousel>
+  </div>
+  <div v-else class="banner-empty">
+    <span>暂无轮播图</span>
+  </div>
 </template>
 
 <style lang="scss" scoped>
-.banner-img { width: 100%; height: 200px; cursor: pointer; }
+.banner-wrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  background: #fff;
+  :deep(.el-carousel__button) {
+    width: 16px; height: 3px; border-radius: 2px;
+  }
+  :deep(.el-carousel__indicators--outside) {
+    margin-top: 8px;
+  }
+}
+.banner-img {
+  width: 100%; height: 180px; cursor: pointer;
+  display: block;
+}
 .banner-fallback {
-  display:flex; align-items:center; justify-content:center;
-  width:100%; height:100%; background: var(--color-primary-light); color: var(--color-primary);
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 14px;
+}
+.banner-empty {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  color: #8c8c8c;
+  font-size: 13px;
 }
 </style>

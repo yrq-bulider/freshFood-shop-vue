@@ -4,7 +4,7 @@ import router from '@/router'
 import { getToken, removeToken } from '@/utils/auth'
 
 const request = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE || '/api/v1',
   timeout: 15000,
 })
 
@@ -16,23 +16,33 @@ request.interceptors.request.use((config) => {
 
 request.interceptors.response.use(
   (response) => {
-    const { code, message, data } = response.data ?? {}
+    const body = response.data ?? {}
+    const code = body.code
+    const msg = body.msg ?? body.message
+    const data = body.data
     if (code === 0) return data
     if (code === 401) {
       removeToken()
       ElMessage.error('登录已过期，请重新登录')
       router.push('/login')
-      return Promise.reject(new Error(message ?? '未登录'))
+      return Promise.reject(new Error(msg ?? '未登录'))
     }
     if (code === 403) {
       ElMessage.error('没有权限')
-      return Promise.reject(new Error(message ?? '无权限'))
+      return Promise.reject(new Error(msg ?? '无权限'))
     }
-    ElMessage.error(message ?? '请求失败')
-    return Promise.reject(new Error(message ?? '请求失败'))
+    ElMessage.error(msg ?? '请求失败')
+    return Promise.reject(new Error(msg ?? '请求失败'))
   },
   (error) => {
-    ElMessage.error(error.message ?? '网络异常')
+    const status = error.response?.status
+    if (status === 401) {
+      removeToken()
+      ElMessage.error('登录已过期，请重新登录')
+      router.push('/login')
+    } else {
+      ElMessage.error(error.message ?? '网络异常')
+    }
     return Promise.reject(error)
   },
 )

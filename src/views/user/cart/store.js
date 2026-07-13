@@ -11,10 +11,14 @@ export const useCartStore = defineStore('cart', {
     loading: false,
   }),
   getters: {
-    selectedItems: (state) => state.list.filter((i) => i.selected && i.valid),
-    selectedIds: (state) =>
-      state.list.filter((i) => i.selected && i.valid).map((i) => i.id),
-    isAllSelected: (state) => {
+    validItems: (state) => state.list.filter((i) => i.valid),
+    selectedItems(state) {
+      return state.list.filter((i) => i.selected && i.valid)
+    },
+    selectedIds(state) {
+      return state.list.filter((i) => i.selected && i.valid).map((i) => i.id)
+    },
+    isAllSelected(state) {
       const valid = state.list.filter((i) => i.valid)
       return valid.length > 0 && valid.every((i) => i.selected)
     },
@@ -25,6 +29,8 @@ export const useCartStore = defineStore('cart', {
       try {
         const data = (await cartApi.getCart()) ?? {}
         this.list = data.list ?? []
+        // 精简版无选中切换接口，本地默认全选
+        this.list.forEach((it) => { if (it.valid !== false) it.selected = true })
         this.totalAmount = data.totalAmount ?? '0.00'
         this.selectedAmount = data.selectedAmount ?? '0.00'
         this.shippingFee = data.shippingFee ?? '0.00'
@@ -47,13 +53,13 @@ export const useCartStore = defineStore('cart', {
       await cartApi.deleteCartItem(id)
       await this.fetchCart()
     },
-    async toggleSelect(id, selected) {
-      await cartApi.toggleCartSelect(id, selected)
-      await this.fetchCart()
+    // 精简版无切换选中接口，纯本地切换
+    toggleSelect(id, selected) {
+      const item = this.list.find((i) => i.id === id)
+      if (item) item.selected = selected
     },
-    async toggleSelectAll(selected) {
-      await cartApi.toggleSelectAll(selected)
-      await this.fetchCart()
+    toggleSelectAll(selected) {
+      this.list.forEach((it) => { if (it.valid) it.selected = selected })
     },
     clear() {
       this.list = []

@@ -1,7 +1,4 @@
 import request from '../request'
 
-export const getProductDetail = (id) => request.get(`/v1/products/${id}`)
-export const getProductReviews = (id, params) =>
-  request.get(`/v1/products/${id}/reviews`, { params })
-export const getProductRecommendations = (id) =>
-  request.get(`/v1/products/${id}/recommendations`)
+// 商品详情（接口文档 §2.3，响应体含 reviews 数组，最近 10 条评价）
+export const getProductDetail = (id) => request.get(`/products/${id}`)

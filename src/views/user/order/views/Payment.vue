@@ -74,17 +74,14 @@ const onCancel = () => router.replace(`/order/${orderId}`)
 
       <div class="methods">
         <div class="method" @click="onPay('MOCK')">
-          <div class="m-icon">💰</div>
           <div class="m-info"><div class="m-name">模拟支付</div><div class="m-desc">开发测试用</div></div>
           <el-icon><ArrowRight /></el-icon>
         </div>
         <div class="method disabled" @click="ElMessage.info('暂未接入')">
-          <div class="m-icon">🟦</div>
           <div class="m-info"><div class="m-name">支付宝</div><div class="m-desc">暂未接入</div></div>
           <el-icon><ArrowRight /></el-icon>
         </div>
         <div class="method disabled" @click="ElMessage.info('暂未接入')">
-          <div class="m-icon">🟩</div>
           <div class="m-info"><div class="m-name">微信支付</div><div class="m-desc">暂未接入</div></div>
           <el-icon><ArrowRight /></el-icon>
         </div>
@@ -100,24 +97,22 @@ const onCancel = () => router.replace(`/order/${orderId}`)
 <style lang="scss" scoped>
 .payment { padding: 24px 16px; }
 .amount-card {
-  background: linear-gradient(135deg, var(--color-primary), #00a05d);
-  color: #fff; padding: 32px 16px; border-radius: var(--radius-md);
-  text-align: center; margin-bottom: 24px;
+  background: var(--color-primary);
+  color: #fff; padding: 28px 16px; text-align: center; margin-bottom: 16px;
 }
-.label { font-size: 14px; opacity: 0.9; }
-.amount { margin: 12px 0; font-size: 36px; font-weight: 600; }
-.countdown { font-size: 13px; opacity: 0.9; }
+.label { font-size: 13px; opacity: 0.9; }
+.amount { margin: 8px 0; font-size: 32px; font-weight: 600; }
+.countdown { font-size: 12px; opacity: 0.9; }
 .countdown.expired { color: #ffd700; }
-.methods { background: #fff; border-radius: var(--radius-md); overflow: hidden; }
+.methods { background: #fff; border: 1px solid #f0f0f0; }
 .method {
-  display: flex; gap: 12px; align-items: center; padding: 16px;
+  display: flex; gap: 12px; align-items: center; padding: 14px 16px;
   border-bottom: 1px solid #f0f0f0; cursor: pointer;
   &:last-child { border-bottom: none; }
   &.disabled { opacity: 0.5; }
 }
-.m-icon { font-size: 28px; width: 40px; text-align: center; }
 .m-info { flex: 1; }
 .m-name { font-size: 15px; }
-.m-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-.bottom-actions { margin-top: 24px; text-align: center; }
+.m-desc { font-size: 12px; color: #8c8c8c; margin-top: 2px; }
+.bottom-actions { margin-top: 16px; text-align: center; }
 </style>

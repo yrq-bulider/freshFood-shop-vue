@@ -7,12 +7,12 @@ import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 
-const form = reactive({ account: '', password: '' })
+const form = reactive({ username: '', password: '' })
 const loading = ref(false)
 const formRef = ref(null)
 
 const rules = {
-  account: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 
@@ -22,8 +22,9 @@ const onSubmit = async () => {
     if (!valid) return
     loading.value = true
     try {
-      const role = await auth.login(form.account, form.password)
-      ElMessage.success(`欢迎回来，${role === 'user' ? '用户' : role === 'merchant' ? '商家' : '管理员'}`)
+      const role = await auth.login(form.username, form.password)
+      const nameMap = { user: '用户端', merchant: '商家端' }
+      ElMessage.success(`欢迎回来，进入${nameMap[role] || '用户端'}`)
       router.push(`/${role}`)
     } catch { /* 拦截器已弹错 */ }
     finally { loading.value = false }
@@ -33,33 +34,102 @@ const onSubmit = async () => {
 
 <template>
   <div class="login-page">
-    <div class="card">
-      <h1 class="title">鲜锋商城</h1>
-      <p class="subtitle">登录后按身份进入对应端</p>
-      <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="onSubmit">
-        <el-form-item prop="account">
-          <el-input v-model="form.account" placeholder="账号" prefix-icon="User" size="large" />
+    <div class="login-card">
+      <h1 class="brand">鲜锋商城</h1>
+      <p class="brand-sub">线上生鲜购物平台</p>
+
+      <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="onSubmit" class="login-form">
+        <el-form-item prop="username">
+          <el-input
+            v-model="form.username"
+            placeholder="账号"
+            size="large"
+            :prefix-icon="'User'"
+          />
         </el-form-item>
         <el-form-item prop="password">
-          <el-input v-model="form.password" type="password" placeholder="密码" prefix-icon="Lock" size="large" show-password @keyup.enter="onSubmit" />
+          <el-input
+            v-model="form.password"
+            type="password"
+            placeholder="密码"
+            size="large"
+            show-password
+            :prefix-icon="'Lock'"
+            @keyup.enter="onSubmit"
+          />
         </el-form-item>
-        <el-button type="primary" size="large" :loading="loading" style="width: 100%" @click="onSubmit">登录</el-button>
+        <el-button
+          type="primary"
+          size="large"
+          :loading="loading"
+          class="login-btn"
+          @click="onSubmit"
+        >
+          登录
+        </el-button>
       </el-form>
-      <p class="hint">测试账号见 README.md</p>
+
+      <p class="hint">
+        测试账号见 README.md ·
+        <router-link to="/register" class="link">注册新账号</router-link>
+      </p>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .login-page {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--color-primary), #00a05d);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+  padding: 20px;
 }
-.card {
-  background: #fff; border-radius: 12px; padding: 40px 32px; width: 90%;
-  max-width: 380px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  padding: 36px 32px 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
-.title { font-size: 28px; text-align: center; margin: 0 0 4px; color: var(--color-primary); }
-.subtitle { text-align: center; color: var(--color-text-secondary); font-size: 13px; margin: 0 0 24px; }
-.hint { text-align: center; color: var(--color-text-secondary); font-size: 12px; margin-top: 16px; }
+.brand {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f1f1f;
+  text-align: center;
+  letter-spacing: 1px;
+}
+.brand-sub {
+  margin: 0 0 28px;
+  font-size: 13px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.login-form {
+  :deep(.el-input__wrapper) {
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+}
+.login-btn {
+  width: 100%;
+  height: 40px;
+  font-size: 14px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+.hint {
+  text-align: center;
+  font-size: 12px;
+  color: #8c8c8c;
+  margin: 16px 0 0;
+}
+.link {
+  color: var(--color-primary);
+  text-decoration: none;
+}
 </style>

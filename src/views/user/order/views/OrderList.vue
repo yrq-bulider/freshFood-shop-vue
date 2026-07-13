@@ -1,8 +1,8 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { listOrders, cancelOrder, confirmOrder, rebuyOrder } from '@/api/user/order'
+import { ElMessageBox } from 'element-plus'
+import { listOrders, confirmOrder } from '@/api/user/order'
 import OrderItem from '@/components/OrderItem.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadingMask from '@/components/LoadingMask.vue'
@@ -35,8 +35,8 @@ const load = async () => {
   if (loading.value || finished.value) return
   loading.value = true
   try {
-    const data = (await listOrders({ status: activeTab.value, pageNum: pageNum.value, pageSize })) ?? {}
-    const items = data.list ?? (Array.isArray(data) ? data : [])
+    const data = (await listOrders({ status: activeTab.value, current: pageNum.value, pageSize })) ?? {}
+    const items = data.records ?? (Array.isArray(data) ? data : [])
     if (pageNum.value === 1) list.value = items
     else list.value.push(...items)
     if (items.length < pageSize) finished.value = true
@@ -54,23 +54,17 @@ onMounted(load)
 
 const onAction = async ({ key, order }) => {
   try {
-    if (key === 'cancel') {
-      await ElMessageBox.confirm('确认取消该订单？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
-      await cancelOrder(order.orderId)
-      ElMessage.success('已取消')
-    } else if (key === 'pay') {
+    if (key === 'pay') {
       router.push(`/pay/${order.orderId}`)
       return
     } else if (key === 'confirm') {
       await ElMessageBox.confirm('确认已收到货？', '提示', { type: 'warning' }).catch(() => { throw new Error('cancel') })
       await confirmOrder(order.orderId)
-      ElMessage.success('已确认收货')
     } else if (key === 'review') {
-      router.push(`/review/create/${order.items?.[0]?.id ?? 0}?orderId=${order.orderId}`)
+      // 精简版评价只需 orderId + productId，取第一项的商品 id
+      const first = order.items?.[0]
+      router.push(`/review/create/${order.orderId}?productId=${first?.productId ?? first?.id ?? 0}`)
       return
-    } else if (key === 'rebuy') {
-      await rebuyOrder(order.orderId)
-      ElMessage.success('商品已加入购物车')
     }
     reset(); load()
   } catch (e) {
@@ -98,12 +92,9 @@ const onAction = async ({ key, order }) => {
           :key="o.orderId"
           :order="o"
           @click="router.push(`/order/${o.orderId}`)"
-          @cancel="onAction({ key: 'cancel', order: o })"
           @pay="onAction({ key: 'pay', order: o })"
           @confirm="onAction({ key: 'confirm', order: o })"
           @review="onAction({ key: 'review', order: o })"
-          @rebuy="onAction({ key: 'rebuy', order: o })"
-          @logistics="router.push(`/order/${o.orderId}/logistics`)"
         />
         <div v-if="finished" class="finished">—— 没有更多了 ——</div>
         <div v-else-if="loading" class="loading-more">加载中...</div>
@@ -117,16 +108,31 @@ const onAction = async ({ key, order }) => {
 <style lang="scss" scoped>
 .order-list { padding-bottom: 20px; }
 .tabs {
-  position: sticky; top: 0; z-index: 5;
-  display: flex; background: #fff; border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #eee;
   overflow-x: auto;
 }
 .tab {
-  flex: 1; min-width: 70px; padding: 12px 8px; text-align: center;
-  font-size: 14px; color: var(--color-text-regular); cursor: pointer; white-space: nowrap;
-  &.active { color: var(--color-primary); font-weight: 600; border-bottom: 2px solid var(--color-primary); }
+  flex: 1;
+  min-width: 64px;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 13px;
+  color: #595959;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &.active {
+    color: var(--color-primary);
+    font-weight: 500;
+    border-bottom: 2px solid var(--color-primary);
+  }
 }
-.list { padding: 12px; }
+.list { padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .finished, .loading-more, .load-more {
   text-align: center; padding: 16px; font-size: 13px; color: var(--color-text-secondary);
 }
